@@ -1,6 +1,7 @@
 # build_part.py — 학습자료 빌드 도구 (지침 v2.7 · v3.4 --retheme)
 #   v3.4: --retheme — 이미 빌드된 Part · 틀 · 병합본의 본문(<main>)과 제목은 그대로 두고 지금 theme.html 로 다시 감싼다
-#         (테마 CSS · 스크립트만 바뀐다 — 이미지 · 카드 · core 그대로). 끝에 「표 검사」 한 줄: 행 머리(tbody th)가 40자 넘는 표 수
+#         (테마 CSS · 스크립트만 바뀐다 — 이미지 · 카드 · core 그대로). 줄 끝에 「표 검사」: 행 머리(tbody th)가 40자 넘는 표 수
+#         빌드: 행 머리가 40자 넘는 표가 있으면 출력 줄에 △ 한 항목(파일은 그대로 쓴다)
 #   v2.7: 기억 장치(theme v3.2) — core에 「## 먼저 풀어 보기」(div.recall.pre) · 「## 빈칸 인출 · 방향 사슬」(div.drill — 빈칸은 〔빈칸: 답〕, ol.chain 은 A → B → C)를 넣는다
 #         (Part 마무리 절에서 같은 것을 두 번 싣지 않는다). 병합: 제목에 「강의 틀」이 있는 파일은 t- 접두어(Part 번호와 겹치지 않게). 빌드 · 이미지 · 카드 결과는 v2.5와 같다
 #   v2.1: 요약·핵심 개념 노트(note_kit.py)의 core 추출(「요약 노트」·「핵심 개념」) · 노트를 맨 앞에 두고 병합해도 제목은 Part에서
@@ -369,6 +370,8 @@ for f in a.files:
         html, done, n, miss = embed(html, "data-fig", a.figs, 1)
         note.append(f"기출 그림 {done}/{n} 삽입(기출그림 PDF {n_pages(a.figs)}쪽)")
         if miss: note.append(f"기출그림 범위 밖: {miss}")
+    nlt = long_th(inner_main(html))
+    if nlt: note.append(f"△ 표 검사: 행 머리(tbody th)가 40자 넘는 표 {nlt} — 긴 글은 <td>로(지침 v3.4 A-2)")
     write(f, html)
     if not a.no_core:
         cp = re.sub(r"\.html?$", "", f) + "_core.md"; write(cp, core(html)); note.append(f"core → {os.path.basename(cp)}")
