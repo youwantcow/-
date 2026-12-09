@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- theme v3.2 (지침 v2.7) -->
+<!-- theme v3.3 (지침 v3.4 — 표 줄바꿈) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -123,9 +123,11 @@ p.vql a{color:var(--ai);font-weight:600}
 /* 표 */
 .tw{overflow-x:auto;margin:18px 0}
 table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.55}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+/* v3.3: 칸 안은 overflow-wrap:break-word — body의 anywhere를 물려받으면 칸의 최소 폭이 한 글자가 되어 좁은 열이 세로로 한 글자씩 쪼개진다.
+   tbody th 의 nowrap 을 뺐다 — 긴 행 머리(원소 목록 등)가 한 줄로 늘어나 표가 옆으로 넓어지고 다른 열이 눌렸다 */
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;background:#fff;overflow-wrap:break-word;min-width:3.2em}
 thead th{background:#EDF0F4;font-weight:700}
-tbody th{background:#F7F8FA;font-weight:700;white-space:nowrap}
+tbody th{background:#F7F8FA;font-weight:700}
 td.dif{background:#FFF9DB;font-weight:600}
 table.cover{font-size:.84rem}
 

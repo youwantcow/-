@@ -1,4 +1,6 @@
-# build_part.py — 학습자료 빌드 도구 (지침 v2.7)
+# build_part.py — 학습자료 빌드 도구 (지침 v2.7 · v3.4 --retheme)
+#   v3.4: --retheme — 이미 빌드된 Part · 틀 · 병합본의 본문(<main>)과 제목은 그대로 두고 지금 theme.html 로 다시 감싼다
+#         (테마 CSS · 스크립트만 바뀐다 — 이미지 · 카드 · core 그대로). 끝에 「표 검사」 한 줄: 행 머리(tbody th)가 40자 넘는 표 수
 #   v2.7: 기억 장치(theme v3.2) — core에 「## 먼저 풀어 보기」(div.recall.pre) · 「## 빈칸 인출 · 방향 사슬」(div.drill — 빈칸은 〔빈칸: 답〕, ol.chain 은 A → B → C)를 넣는다
 #         (Part 마무리 절에서 같은 것을 두 번 싣지 않는다). 병합: 제목에 「강의 틀」이 있는 파일은 t- 접두어(Part 번호와 겹치지 않게). 빌드 · 이미지 · 카드 결과는 v2.5와 같다
 #   v2.1: 요약·핵심 개념 노트(note_kit.py)의 core 추출(「요약 노트」·「핵심 개념」) · 노트를 맨 앞에 두고 병합해도 제목은 Part에서
@@ -32,6 +34,7 @@ ap.add_argument("--pdf"); ap.add_argument("--first", type=int, default=1)
 ap.add_argument("--figs", help="기출그림 PDF (<img data-fig=\"N\"> 에 N쪽을 삽입)")
 ap.add_argument("--width", type=int, default=1400); ap.add_argument("--quality", type=int, default=80)
 ap.add_argument("--theme"); ap.add_argument("--no-core", action="store_true"); ap.add_argument("--merge")
+ap.add_argument("--retheme", action="store_true", help="빌드된 파일을 지금 theme.html 로 다시 감싼다(본문 · 이미지 · core 그대로)")
 ap.add_argument("--pack", help="이 Part의 카드·퀴즈 JSON(지침 v2.5 docs/제작.md) — Part 파일 하나에만")
 a = ap.parse_args()
 
@@ -285,6 +288,24 @@ def prefix_ids(body, pre, parts, i, xref):
 def img_counts(body):
     tags = re.findall(IMG_ANY, body)
     return len(tags), sum(1 for t in tags if 'src="data:image' in t)
+
+def long_th(body, n=40):  # 행 머리(tbody th)에 긴 글이 든 표 수 — 지침 v3.4: 긴 글은 td 로
+    k = 0
+    for tb in re.findall(r"<tbody>(.*?)</tbody>", body, re.S):
+        if any(len(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", th)).strip()) > n for th in re.findall(r"<th[^>]*>(.*?)</th>", tb, re.S)): k += 1
+    return k
+
+if a.retheme:
+    t, legend = theme_parts(); tv = re.search(r"<!-- (theme v[\d.]+)", t)
+    for f in a.files:
+        html = read(f)
+        if "<!DOCTYPE" not in html[:200] or not re.search(r"<main>", html):
+            print(f"{os.path.basename(f)}: ✕ 빌드된 파일이 아니다(<!DOCTYPE · <main> 없음) — 건너뜀"); continue
+        old = re.search(r"<!-- (theme v[\d.]+)", html); title = re.search(r"<title>(.*?)</title>", html, re.S)
+        body = inner_main(html)
+        write(f, t.replace("<!--TITLE-->", title.group(1) if title else "학습자료", 1).replace("<!--PART-->", body, 1))
+        print(f"{os.path.basename(f)}: {old.group(1) if old else '?'} → {tv.group(1) if tv else '?'} · 표 검사: 긴 행 머리 {long_th(body)}표 · {os.path.getsize(f)/1e6:.1f} MB")
+    sys.exit(0)
 
 if a.merge:
     t, legend = theme_parts(); raw = []
